@@ -1,6 +1,7 @@
 #include <string>
 #include <fstream>
 
+// Numero 5:
 std::string limparPalavra(std::string palavra) {
     const std::string comAcento[] = {
         "á", "à", "ã", "â", "ä", "Á", "À", "Ã", "Â", "Ä",
@@ -133,4 +134,99 @@ int verificarErros(
     }
 
     return totalErros;
+}
+
+
+// Numero 6:
+// Calcula o numero minimo de edicoes entre duas palavras
+int distancia(const std::string& s1, const std::string& s2) {
+    int len1 = static_cast<int>(s1.length());
+    int len2 = static_cast<int>(s2.length());
+
+    int matriz[64][64];
+
+    for (int i = 0; i <= len1; ++i) 
+        matriz[i][0] = i;
+    for (int j = 0; j <= len2; ++j) 
+        matriz[0][j] = j;
+
+    for (int i = 1; i <= len1; ++i) {
+        for (int j = 1; j <= len2; ++j) {
+            int custo = (s1[i - 1] == s2[j - 1]) ? 0 : 1;
+
+            int remocao = matriz[i - 1][j] + 1;
+            int adicao = matriz[i][j - 1] + 1;
+            int substituicao = matriz[i - 1][j - 1] + custo;
+
+            // Menor valor entre as tres operacoes
+            int menor = remocao;
+            if (adicao < menor) menor = adicao;
+            if (substituicao < menor) menor = substituicao;
+
+            matriz[i][j] = menor;
+        }
+    }
+
+    return matriz[len1][len2];
+}
+
+// Busca no dicionario as palavras mais proximas da palavra errada
+int sugerirCorrecoes(
+    const std::string& palavraErrada,
+    const std::string dicionario[],
+    int tamanhoDic,
+    std::string sugestoes[],
+    int maxSugestoes)
+{
+    int distancias[50]; // Guarda a distancia de cada sugestao encontrada
+    int totalSugestoes = 0;
+    int tamErrada = static_cast<int>(palavraErrada.length());
+
+    for (int i = 0; i < tamanhoDic; ++i) {
+        int tamDic = static_cast<int>(dicionario[i].length());
+
+        // Ignora palavras com diferenca de tamanho maior que 2 letras
+        int difTamanho = tamErrada - tamDic;
+        if (difTamanho < 0) difTamanho = -difTamanho;
+        if (difTamanho > 2) continue;
+
+        int dist = distancia(palavraErrada, dicionario[i]);
+
+        if (dist <= 2) {
+            if (totalSugestoes < maxSugestoes) {
+                sugestoes[totalSugestoes] = dicionario[i];
+                distancias[totalSugestoes] = dist;
+                totalSugestoes++;
+            } else {
+                // Substitui a pior sugestao por uma melhor caso o array esteja cheio
+                int piorIdx = 0;
+                for (int k = 1; k < maxSugestoes; ++k) {
+                    if (distancias[k] > distancias[piorIdx]) {
+                        piorIdx = k;
+                    }
+                }
+                if (dist < distancias[piorIdx]) {
+                    sugestoes[piorIdx] = dicionario[i];
+                    distancias[piorIdx] = dist;
+                }
+            }
+        }
+    }
+
+    // Ordena as sugestoes finais da menor distancia para a maior
+    for (int i = 1; i < totalSugestoes; ++i) {
+        std::string chavePalavra = sugestoes[i];
+        int chaveDist = distancias[i];
+        int j = i - 1;
+
+        while (j >= 0 && distancias[j] > chaveDist) {
+            sugestoes[j + 1] = sugestoes[j];
+            distancias[j + 1] = distancias[j];
+            j--;
+        }
+        sugestoes[j + 1] = chavePalavra;
+        distancias[j + 1] = chaveDist;
+    }
+
+    return totalSugestoes;
 }
