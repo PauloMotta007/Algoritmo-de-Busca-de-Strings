@@ -2,7 +2,7 @@
 #include <fstream>
 
 // Numero 5:
-std::string limparPalavra(std::string palavra) {
+std::string limparPalavra(const std::string& palavra) {
     const std::string comAcento[] = {
         "á", "à", "ã", "â", "ä", "Á", "À", "Ã", "Â", "Ä",
         "é", "è", "ê", "ë", "É", "È", "Ê", "Ë",
@@ -11,34 +11,38 @@ std::string limparPalavra(std::string palavra) {
         "ú", "ù", "û", "ü", "Ú", "Ù", "Û", "Ü",
         "ç", "Ç"
     };
-    const std::string semAcento[] = {
-        "a", "a", "a", "a", "a", "a", "a", "a", "a", "a",
-        "e", "e", "e", "e", "e", "e", "e", "e",
-        "i", "i", "i", "i", "i", "i", "i", "i",
-        "o", "o", "o", "o", "o", "o", "o", "o", "o", "o",
-        "u", "u", "u", "u", "u", "u", "u", "u",
-        "c", "c"
+    const char semAcento[] = {
+        'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a',
+        'e', 'e', 'e', 'e', 'e', 'e', 'e', 'e',
+        'i', 'i', 'i', 'i', 'i', 'i', 'i', 'i',
+        'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o',
+        'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u',
+        'c', 'c'
     };
 
-    // Substitui cada caractere acentuado pela letra
-    for (size_t i = 0; i < 46; ++i) {
-        size_t pos = 0;
-        while ((pos = palavra.find(comAcento[i], pos)) != std::string::npos) {
-            palavra.replace(pos, comAcento[i].length(), semAcento[i]);
-            pos += semAcento[i].length();
-        }
-    }
+std::string limpa = "";
 
-    // Converte uma string para minusculas
-    std::string limpa = "";
     for (size_t i = 0; i < palavra.length(); ++i) {
         char c = palavra[i];
+
+        // Substitui letras sem acento
         if (c >= 'A' && c <= 'Z') {
             limpa += static_cast<char>(c + 32);
         } else if (c >= 'a' && c <= 'z') {
             limpa += c;
         }
+        // Letras acentuadas
+        else if (i + 1 < palavra.length()) {
+            for (size_t k = 0; k < 46; ++k) {
+                if (palavra[i] == comAcento[k][0] && palavra[i + 1] == comAcento[k][1]) {
+                    limpa += semAcento[k];
+                    ++i;
+                    break;
+                }
+            }
+        }
     }
+
     return limpa;
 }
 
